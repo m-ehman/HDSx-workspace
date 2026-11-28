@@ -9,7 +9,7 @@
 | Report path | `assignments/assignment09-reporting/submission/report.qmd` |
 | Rendered HTML path | `assignments/assignment09-reporting/submission/report.html` |
 | Repository | https://github.com/m-ehman/HDSx-workspace |
-| Commit with the final report | `HASH` |
+| Commit with the final report | `3f4d20b` |
 | Who has access | Anyone with the link, including course staff, since the repository is public |
 | Files excluded | None needed. The report uses the course's cached data file, which is already in the repository, and writes no other files. |
 
