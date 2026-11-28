@@ -82,6 +82,9 @@ The `# AI prompt:` and `# Verified:` comments below are copied from the code chu
 - **`m3-update-note.md`**
   - AI prompt (condensed): “Draft an M3 update note for this report with at least one part ready for review and one or two specific feedback questions, plus report01's M3 items: evidence ready, connection to the dashboard and remaining reproducibility risks.”
   - Verified: the note names two parts ready for review and asks two specific questions, as the brief requires, and covers report01's four M3 items.
+- **`publishing-checklist.md`**
+  - AI prompt (condensed): “Combine the publishing checklist template with report04's private preview record, pre-commit privacy checklist and public-sharing conditions, since my repository is public. Leave the commit hash for me to fill in.”
+  - Verified: I filled in the commit hash from `git log` after committing the final `report.html`; each ticked item matches a check I did myself (render, browser preview, path search, staged files and `.gitignore`).
 
 ## What AI helped with
 
@@ -100,3 +103,5 @@ Claude reviewed the brief and Week 10 pages and flagged the required structures 
 - **Citations:** both references appear in the References list, and both links open the pages they describe.
 - **Structure:** the report has report02's six sections plus a technical appendix; the grounding audit has seven claims; the M3 update note meets the brief's minimum.
 - **Render:** the report renders with no warnings, the tables and figure come from code, and the body shows no code.
+- **Paths:** a search of the submission files for `C:`, `/Users/`, `/workspaces/`, `Downloads` and `Desktop` found nothing.
+- **Final render:** I rendered once more before committing `report.html` and checked it in my browser.
