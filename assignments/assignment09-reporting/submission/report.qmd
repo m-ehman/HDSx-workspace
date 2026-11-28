@@ -6,6 +6,8 @@ date: 2026-11-28
 format:
   html:
     embed-resources: true
+execute:
+  echo: false
 bibliography: references.bib
 ---
 
@@ -224,6 +226,43 @@ Average BMI was higher in the latest wave than in the first in all three income 
 
 These results describe the people in this dataset, not all US adults, and they do not show why BMI differed. Before using them to plan healthy-weight programs, the next step is an analysis that uses the NHANES survey weights, so the averages can represent US adults.
 
-## AI-Use and Audit Note
+## Reproducibility and AI Use
 
-Document any AI assistance used to draft code, captions, or interpretation. State exactly which output you checked against the code, data dictionary, or rendered report.
+- **How it was made:** I rendered this report in the course GitHub Codespace from the repository root with `quarto render assignments/assignment09-reporting/submission/report.qmd`. All code is in the Technical Appendix.
+- **Data:** the classroom file described under Data Source, stored in the repository, so the report needs no download, credentials or local-only files.
+- **Packages:** tidyverse and knitr only, both part of the course Codespace. The course package list is in `.devcontainer/install-packages.sh`.
+- **AI use:** Claude (Anthropic) helped draft the code, captions and report text, building on my earlier assignments. I checked every number in the text and captions against Tables 1 and 2 and my own R output, and checked the text for causal or population claims. `ai-use-note.md` lists each AI-assisted part and how I checked it.
+
+## References
+
+::: {#refs}
+:::
+
+## Technical Appendix
+
+This appendix is for readers who want to check or rerun the analysis.
+
+### Code choices
+
+- **Paths:** the workspace `_quarto.yml` sets `execute-dir: project`, so the code runs from the repository root. The data path is relative, with a fallback for running from the submission folder.
+- **Exclusions:** records missing BMI, income group or survey wave were counted first (@tbl-missing), then excluded.
+- **Small groups:** the summary drops any income group and wave with fewer than 30 adults. None were dropped; the smallest had 1,089.
+- **Income labels:** the dataset labels the top group "High Income (>3.5)", but the group includes adults with a ratio of exactly 3.5. The report labels it "3.5 or more".
+- **Y-axis:** @fig-bmi uses `coord_cartesian()` to start the y-axis near 24. This zooms in without removing any data, so all 33 averages appear.
+- **No weights:** the file includes survey design columns (`WeightMEC`, `Strata` and `PSU`), but this descriptive report does not use them.
+
+### Data sensitivity
+
+- The data are NHANES public-use files, and the classroom snapshot is stored in the course repository.
+- The report shows only group averages, each based on at least 1,089 adults. It prints no individual records and writes no data files.
+
+### Code
+
+All code from the report, in the order it runs. Comments mark the source of each chunk and, for AI-assisted code, the prompt and how I verified it.
+
+```{r}
+#| label: appendix-code
+#| ref.label: !expr knitr::all_labels()
+#| echo: true
+#| eval: false
+```
