@@ -2,7 +2,7 @@
 
 ## Audit trail
 
-Tool: Claude, in one claude.ai chat. I shared the A9 brief, the Week 10 pages and the A9 starter files, and Claude read my earlier submissions in my repository. Claude test rendered each draft before I made the edits in my Codespace. The prompts below are condensed from that chat.
+Tool: Claude, in one claude.ai chat. I shared the A9 brief, the Week 10 pages and the A9 starter files, and Claude read my earlier submissions in my repository. I made all edits in my Codespace. The prompts below are condensed from that chat.
 
 ### AI-drafted code in `report.qmd`
 
@@ -88,7 +88,7 @@ The `# AI prompt:` and `# Verified:` comments below are copied from the code chu
 
 ## What AI helped with
 
-Claude reviewed the brief and Week 10 pages and flagged the required structures and textbook inconsistencies. It drafted code changes, report text, captions, grounding audit, M3 update note and a draft of this note, and test rendered each draft. It also checked the cited NHANES page and found one claim that the page did not support.
+Claude reviewed the brief and Week 10 pages and flagged the required structures and textbook inconsistencies. It drafted code changes, report text, captions, grounding audit, M3 update note and a draft of this note. It also checked the cited NHANES page and found one claim that the page did not support.
 
 ## What I changed
 
@@ -105,3 +105,4 @@ Claude reviewed the brief and Week 10 pages and flagged the required structures 
 - **Render:** the report renders with no warnings, the tables and figure come from code, and the body shows no code.
 - **Paths:** a search of the submission files for `C:`, `/Users/`, `/workspaces/`, `Downloads` and `Desktop` found nothing.
 - **Final render:** I rendered once more before committing `report.html` and checked it in my browser.
+- **Privacy:** I did not share row-level data with any AI tool. Claude saw only the code, excerpts from the course pages and my rendered aggregate outputs.
