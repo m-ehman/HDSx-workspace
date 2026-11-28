@@ -25,7 +25,7 @@ What was the average body mass index (BMI) in each income group across NHANES su
 
 ## Data Source
 
-The data come from the US National Health and Nutrition Examination Survey [NHANES, @cdc-nhanes]. NHANES is run by the US Centers for Disease Control and Prevention, and it surveys a new sample of people in each survey wave.
+The data come from the US National Health and Nutrition Examination Survey [NHANES, @cdc-nhanes]. NHANES is run by the US Centers for Disease Control and Prevention. It draws a separate sample of people each year and releases the data in two-year survey waves [@cdc-nhanes-design].
 
 This report uses a prepared classroom snapshot of NHANES public-use files (`nhanes_equity_v6.csv`). It covers 11 survey waves from 1999-2000 to 2021-2023, with no 2019-2020 wave. The file is stored in the course repository at `examples/nhanes-equity/data/`, so the report needs no download or internet access.
 
@@ -211,9 +211,9 @@ ggplot(
 ## Limitations
 
 - **Classroom data:** the table and figure use a prepared classroom dataset rather than raw NHANES files.
-- **Unweighted:** the averages do not use the NHANES survey weights, which adjust for how people were chosen for the survey. They describe the people in this dataset, not all US adults.
+- **Unweighted:** the averages do not use the NHANES survey weights, which adjust for how people were chosen for the survey [@cdc-nhanes-design]. They describe the people in this dataset, not all US adults.
 - **Not causal:** the comparison is descriptive. It does not show that income causes differences in BMI, or why BMI differed between survey waves.
-- **Different people in each wave:** NHANES surveys a new sample in each wave, so the results do not follow the same adults over time.
+- **Different people in each wave:** NHANES draws a separate sample each year, so the results do not follow the same adults over time.
 - **Missing data:** 6,286 adults (11%) were excluded because BMI, income group or both were missing. If they differ from the adults included, the averages could be off.
 - **Self-reported income:** income group is based on family income reported in the survey interview, which can be misreported.
 - **Gaps and scale:** the dataset has no 2019-2020 wave. The y-axis in @fig-bmi does not start at 0, so differences can look larger than they are.
