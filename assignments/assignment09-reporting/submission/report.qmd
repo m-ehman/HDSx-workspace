@@ -20,20 +20,28 @@ The report complements my companion dashboard (Assignment 7), which shows averag
 ## Question
 
 What was the average body mass index (BMI) in each income group across NHANES survey waves, among adults aged 20 to 80 in the prepared classroom dataset?
-
 ## Data Source
 
 The report uses the cached CSV snapshot at `examples/nhanes-equity/data/nhanes_equity_v6.csv`. The source data are derived from CDC/NCHS NHANES public-use files [@cdc-nhanes].
 
 ```{r}
+#| label: load-data
 #| message: false
 #| warning: false
-library(tidyverse)  # AI-EDIT(2026-06-23): tidyverse-default — consolidated core library() calls into library(tidyverse)
+# Packages
+library(tidyverse)
 library(knitr)
 
+# Source: load code from the Week 10 report template. The fallback path is reused
+#   from my A6 eda-note.qmd, where AI adapted it for a file three folders below
+#   the repo root.
+# Verified: from the repo root in R, file.exists() is TRUE for the first path and
+#   for the fallback prefixed with assignments/assignment09-reporting/submission/.
+
+# Find the data file
 candidate_paths <- c(
   "examples/nhanes-equity/data/nhanes_equity_v6.csv",
-  "../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
+  "../../../examples/nhanes-equity/data/nhanes_equity_v6.csv"
 )
 
 data_path <- candidate_paths[file.exists(candidate_paths)][1]
@@ -41,6 +49,7 @@ if (is.na(data_path)) {
   stop("Could not find examples/nhanes-equity/data/nhanes_equity_v6.csv")
 }
 
+# Read the data
 nhanes <- read_csv(data_path, show_col_types = FALSE)
 ```
 
@@ -49,62 +58,135 @@ nhanes <- read_csv(data_path, show_col_types = FALSE)
 We restricted the classroom dataset to adults age 20-80 and summarized BMI by income group. The summaries are unweighted and descriptive. They should not be interpreted as causal effects or national population estimates.
 
 ```{r}
+#| label: tbl-missing
+#| tbl-cap: "Adults aged 20 to 80 in the classroom dataset, records missing each key variable, and records included in the analysis."
+# Source: Week 10 report template (cohort filter and missingness counts).
+# AI prompt: "In a data frame `analysis_df` (adults 20-80) with columns BMI (numeric),
+#   IncomeGroup (character) and Cycle (character, e.g. '1999-2000'), extend this
+#   dplyr summarise() of missing counts with a count of missing Cycle and a count of
+#   rows with BMI, IncomeGroup and Cycle all present. Print it with knitr::kable()
+#   using plain-English column names and comma separators."
+# Verified: in R, nrow(analysis_df) is 57,137; colSums(is.na(analysis_df[c("BMI",
+#   "IncomeGroup", "Cycle")])) gives 1,009, 5,395 and 0; nrow(drop_na(analysis_df,
+#   BMI, IncomeGroup, Cycle)) is 50,851.
+
+# Cohort: adults aged 20 to 80
 analysis_df <- nhanes |>
   filter(Age >= 20, Age <= 80)
 
+# Missing values in the cohort, and records kept for the analysis
 missingness <- analysis_df |>
   summarise(
     rows = n(),
     missing_bmi = sum(is.na(BMI)),
     missing_income = sum(is.na(IncomeGroup)),
-    missing_age = sum(is.na(Age))
+    missing_age = sum(is.na(Age)),
+    missing_wave = sum(is.na(Cycle)),
+    included = sum(!is.na(BMI) & !is.na(IncomeGroup) & !is.na(Cycle))
   )
 
-kable(missingness, caption = "Missingness check for key report variables.")
+kable(
+  missingness,
+  format.args = list(big.mark = ","),
+  col.names = c(
+    "Adults aged 20 to 80", "Missing BMI", "Missing income group",
+    "Missing age", "Missing survey wave", "Included in analysis"
+  )
+)
 ```
 
 ## Results
 
 ```{r}
-income_summary <- analysis_df |>
-  filter(!is.na(BMI), !is.na(IncomeGroup)) |>
-  group_by(IncomeGroup) |>
+#| label: summarise-bmi
+# Source: Week 6 viz03 worked example (mean BMI by cycle and income group),
+#   as used in my A5 visualization-audit.qmd.
+bmi_by_income_cycle <- nhanes |>
+  filter(
+    !is.na(BMI),
+    !is.na(IncomeGroup),
+    !is.na(Cycle),
+    Age >= 20,
+    Age <= 80
+  ) |>
+  group_by(Cycle, IncomeGroup) |>
   summarise(
     n = n(),
     mean_bmi = mean(BMI),
-    sd_bmi = sd(BMI),
     .groups = "drop"
   ) |>
-  mutate(
-    `BMI, mean (SD)` = sprintf("%.1f (%.1f)", mean_bmi, sd_bmi)
-  ) |>
-  select(IncomeGroup, n, `BMI, mean (SD)`)
+  filter(n >= 30)
 
-kable(income_summary, caption = "Descriptive BMI summary by income group.")
+# Source: income group order and labels from my A5 corrected plot (AI-drafted there).
+# Verified: count(plot_data, income_group) shows 11 waves per group and no NA.
+plot_data <- bmi_by_income_cycle |>
+  mutate(
+    income_group = factor(
+      IncomeGroup,
+      levels = c("Low Income (<1.3)", "Middle Income", "High Income (>3.5)"),
+      labels = c("Low (under 1.3)", "Middle (1.3 to 3.49)", "High (3.5 or more)")
+    )
+  )
 ```
 
 ```{r}
-#| fig-cap: "Mean BMI by income group among adults age 20-80 in the prepared NHANES Health Equity classroom dataset. Values are unweighted and descriptive."
-plot_df <- analysis_df |>
-  filter(!is.na(BMI), !is.na(IncomeGroup)) |>
-  group_by(IncomeGroup) |>
-  summarise(
-    n = n(),
-    mean_bmi = mean(BMI),
-    .groups = "drop"
-  )
+#| label: tbl-bmi
+#| tbl-cap: "Average BMI (kg/m²) by family income-to-poverty ratio group and NHANES survey wave, adults aged 20 to 80. Each average is based on 1,089 to 2,088 adults. The dataset has no 2019-2020 wave. Unweighted and descriptive."
+# AI prompt: "I have a summary data frame `plot_data` with columns Cycle (character,
+#   e.g. '1999-2000'), income_group (factor with levels Low, Middle, High) and
+#   mean_bmi (numeric). Using tidyr and knitr, make a table with one row per Cycle in
+#   time order and one column per income_group in level order, showing mean_bmi to
+#   one decimal place. Rename Cycle to 'Survey wave'."
+# Verified: the table has 11 rows and columns in Low, Middle, High order; the
+#   1999-2000 and 2021-2023 Middle values (29.0, 30.3) match my A7 and A8 numbers;
+#   range(plot_data$n) gives 1,089 to 2,088, as in the caption.
 
-ggplot(plot_df, aes(x = IncomeGroup, y = mean_bmi)) +
-  geom_col(fill = "#2C7FB8") +
-  geom_text(aes(label = paste0("n=", n)), vjust = -0.4, size = 3.5) +
+# One row per survey wave, one column per income group
+bmi_table <- plot_data |>
+  select(Cycle, income_group, mean_bmi) |>
+  mutate(mean_bmi = sprintf("%.1f", mean_bmi)) |>
+  pivot_wider(names_from = income_group, values_from = mean_bmi, names_sort = TRUE) |>
+  arrange(Cycle) |>
+  rename(`Survey wave` = Cycle)
+
+kable(bmi_table)
+```
+
+```{r}
+#| label: fig-bmi
+#| fig-cap: "Average BMI by family income-to-poverty ratio group across 11 NHANES survey waves, adults aged 20 to 80 in the prepared classroom dataset. Each point is the average of 1,089 to 2,088 adults. The dataset has no 2019-2020 wave. The y-axis does not start at 0, so differences can look larger than they are. Unweighted and descriptive; not a causal or population estimate."
+#| fig-width: 8
+#| fig-height: 5
+# Source: my A5 corrected plot (AI-drafted there), revised for this report.
+# AI prompt: "Revise this ggplot2 line chart of mean_bmi (numeric) by Cycle
+#   (character) with one line per income_group (factor): replace
+#   expand_limits(y = 0) with coord_cartesian(ylim = c(24, NA)) so differences
+#   between groups show without dropping data; change 'mean' to 'average' and
+#   'cycle' to 'survey wave' in the labels; move the in-plot caption to the Quarto
+#   figure caption."
+# Verified: the render shows no "Removed rows" warning; 33 points; the lowest
+#   point (27.9) sits above the axis floor and the highest (30.4) below its top;
+#   legend reads Low, Middle, High.
+ggplot(
+  plot_data,
+  aes(x = Cycle, y = mean_bmi, color = income_group, group = income_group)
+) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  scale_color_brewer(palette = "Dark2") +
+  coord_cartesian(ylim = c(24, NA)) +
   labs(
-    title = "Mean BMI by income group",
-    subtitle = "Adults age 20-80; unweighted descriptive summary",
-    x = "Income group",
-    y = "Mean BMI"
+    title = "Average BMI by income group across NHANES survey waves",
+    subtitle = "Adults aged 20 to 80; unweighted descriptive summary",
+    x = "NHANES survey wave",
+    y = "Average BMI (kg/m²)",
+    color = "Family income-to-\npoverty ratio"
   ) +
-  expand_limits(y = 0) +
-  theme_minimal(base_size = 12)
+  theme_minimal(base_size = 12) +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title.position = "plot"
+  )
 ```
 
 ## Limitations
