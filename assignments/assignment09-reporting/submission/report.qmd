@@ -20,9 +20,14 @@ The report complements my companion dashboard (Assignment 7), which shows averag
 ## Question
 
 What was the average body mass index (BMI) in each income group across NHANES survey waves, among adults aged 20 to 80 in the prepared classroom dataset?
+
 ## Data Source
 
-The report uses the cached CSV snapshot at `examples/nhanes-equity/data/nhanes_equity_v6.csv`. The source data are derived from CDC/NCHS NHANES public-use files [@cdc-nhanes].
+The data come from the US National Health and Nutrition Examination Survey [NHANES, @cdc-nhanes]. NHANES is run by the US Centers for Disease Control and Prevention, and it surveys a new sample of people in each survey wave.
+
+This report uses a prepared classroom snapshot of NHANES public-use files (`nhanes_equity_v6.csv`). It covers 11 survey waves from 1999-2000 to 2021-2023, with no 2019-2020 wave. The file is stored in the course repository at `examples/nhanes-equity/data/`, so the report needs no download or internet access.
+
+The snapshot supports descriptive classroom learning only. Its summaries do not account for the NHANES survey design, so they cannot give population estimates or show causes. The data are public, but the report shows only group averages, never individual records.
 
 ```{r}
 #| label: load-data
@@ -55,7 +60,15 @@ nhanes <- read_csv(data_path, show_col_types = FALSE)
 
 ## Methods
 
-We restricted the classroom dataset to adults age 20-80 and summarized BMI by income group. The summaries are unweighted and descriptive. They should not be interpreted as causal effects or national population estimates.
+The analysis includes adults aged 20 to 80 in the classroom dataset (@tbl-missing). It uses three variables:
+
+- **BMI:** body mass index, weight in kilograms divided by height in metres squared.
+- **Income group:** family income compared with the US poverty line (the income-to-poverty ratio). Low is under 1.3 times the poverty line, middle is 1.3 to 3.49, and high is 3.5 or more.
+- **Survey wave:** the NHANES wave in which each person took part.
+
+The analysis excludes 6,286 adults who were missing BMI, income group or both, leaving 50,851. No records were missing age or survey wave. For each income group in each wave, the analysis calculates the average BMI. Each average is based on at least 1,089 adults.
+
+The averages are unweighted and descriptive. They describe the people in this dataset, not all US adults, and they do not show that income causes differences in BMI.
 
 ```{r}
 #| label: tbl-missing
@@ -96,6 +109,10 @@ kable(
 ```
 
 ## Results
+
+In this classroom dataset, average BMI was higher in 2021-2023 than in 1999-2000 in all three income groups (@tbl-bmi and @fig-bmi). For middle-income adults, it was 30.3 in 2021-2023, compared with 29.0 in 1999-2000. It did not rise in every wave, though. Each group had at least one wave lower than the one before, such as middle income in 2001-2002 (28.3) and 2011-2012 (28.9).
+
+Middle-income adults had average BMIs close to those of low-income adults, no more than 0.5 apart in any wave, and the two groups swapped places several times. The high-income group had the lowest average BMI in every wave. In 2021-2023, the averages were 30.4 for low income, 30.3 for middle income and 29.2 for high income.
 
 ```{r}
 #| label: summarise-bmi
@@ -191,14 +208,21 @@ ggplot(
 
 ## Limitations
 
-- The table and figure use a prepared classroom dataset rather than raw NHANES files.
-- The summaries are unweighted.
-- The comparison is descriptive and does not establish causality.
-- Missing BMI or income group values are excluded from the grouped summary.
+- **Classroom data:** the table and figure use a prepared classroom dataset rather than raw NHANES files.
+- **Unweighted:** the averages do not use the NHANES survey weights, which adjust for how people were chosen for the survey. They describe the people in this dataset, not all US adults.
+- **Not causal:** the comparison is descriptive. It does not show that income causes differences in BMI, or why BMI differed between survey waves.
+- **Different people in each wave:** NHANES surveys a new sample in each wave, so the results do not follow the same adults over time.
+- **Missing data:** 6,286 adults (11%) were excluded because BMI, income group or both were missing. If they differ from the adults included, the averages could be off.
+- **Self-reported income:** income group is based on family income reported in the survey interview, which can be misreported.
+- **Gaps and scale:** the dataset has no 2019-2020 wave. The y-axis in @fig-bmi does not start at 0, so differences can look larger than they are.
 
 ## Plain-Language Summary
 
-In this classroom dataset, mean BMI differs across income groups. The result is useful for practicing reproducible reporting and dashboard interpretation, but it should be described as a descriptive pattern rather than a causal finding.
+This practice report looked at average body mass index (BMI) among adults aged 20 to 80 in a classroom dataset built from a large US health survey (NHANES). It compared low-, middle- and high-income adults across 11 survey waves from 1999-2000 to 2021-2023.
+
+Average BMI was higher in the latest wave than in the first in all three income groups. For middle-income adults, it was 30.3 in 2021-2023, compared with 29.0 in 1999-2000. In every wave, middle-income adults had averages close to those of low-income adults and higher than those of high-income adults.
+
+These results describe the people in this dataset, not all US adults, and they do not show why BMI differed. Before using them to plan healthy-weight programs, the next step is an analysis that uses the NHANES survey weights, so the averages can represent US adults.
 
 ## AI-Use and Audit Note
 
