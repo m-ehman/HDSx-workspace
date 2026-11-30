@@ -19,12 +19,13 @@
 - **Income label:** the dataset labels the top group "High Income (>3.5)". The `PIR` column shows that the group includes 50 adults at exactly 3.5, so the report says "3.5 or more".
 - **"Public-use":** the cited NHANES page does not use this term. It comes from the course data notes (`examples/nhanes-equity/README.md`), which also say the files support descriptive classroom learning only.
 - **Template wording:** the template's summary ("mean BMI differs across income groups") was replaced with specific claims that each point to a table.
+- **Age range:** a final review found that NHANES records everyone aged 80 or older as 80 from 2007-2008 on, so "aged 20 to 80" was not accurate for later waves. I clarified this in Methods and cited the CDC documentation.
 
 ## AI-Use Check
 
 AI helped draft the report text, so I checked it for the five problems listed in the Week 10 citations and grounding page:
 
-- **Invented sources:** none. Both references open and match their entries in `references.bib`.
+- **Invented sources:** none. All three references open and match their entries in `references.bib`.
 - **Stronger claims than the code supports:** every number in the text matches Table 1 or Table 2. Claude's draft called the snapshot "version 6", which the course never states, so I removed it.
 - **Causal language:** causal words appear only in sentences saying the results do not show causes.
 - **Missing limitations:** all seven appear under Limitations, and the figure caption repeats the y-axis and unweighted points.

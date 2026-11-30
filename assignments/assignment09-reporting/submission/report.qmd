@@ -62,7 +62,7 @@ nhanes <- read_csv(data_path, show_col_types = FALSE)
 
 ## Methods
 
-The analysis includes adults aged 20 to 80 in the classroom dataset (@tbl-missing). It uses three variables:
+The analysis includes adults whose recorded age was 20 to 80 in the classroom dataset (@tbl-missing). Starting with the 2007-2008 wave, NHANES records everyone aged 80 or older as 80 [@cdc-nhanes-age], so the later waves can include adults older than 80. The analysis uses three variables:
 
 - **BMI:** body mass index, weight in kilograms divided by height in metres squared.
 - **Income group:** family income compared with the US poverty line (the income-to-poverty ratio). Low is under 1.3 times the poverty line, middle is 1.3 to 3.49, and high is 3.5 or more.

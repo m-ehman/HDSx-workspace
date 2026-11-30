@@ -100,9 +100,9 @@ Claude reviewed the brief and Week 10 pages and flagged the required structures 
 
 - **Numbers:** I ran the Verified checks in R (57,137 adults, 50,851 included, 33 averages based on 1,089 to 2,088 adults each) and matched every number in the text to Table 1 or Table 2.
 - **Claims:** I searched the report text for causal, trend and population wording, and traced seven key claims in `grounding-audit.md`.
-- **Citations:** both references appear in the References list, and both links open the pages they describe.
+- **Citations:** all three references appear in the References list, and all three links open the pages they describe.
 - **Structure:** the report has report02's six sections plus a technical appendix; the grounding audit has seven claims; the M3 update note meets the brief's minimum.
 - **Render:** the report renders with no warnings, the tables and figure come from code, and the body shows no code.
-- **Paths:** a search of the submission files for `C:`, `/Users/`, `/workspaces/`, `Downloads` and `Desktop` found nothing.
+- **Paths:** a search of the submission files for `C:`, `/Users/`, `/workspaces/`, `Downloads` and `Desktop` found no local or absolute paths.
 - **Final render:** I rendered once more before committing `report.html` and checked it in my browser.
 - **Privacy:** I did not share row-level data with any AI tool. Claude saw only the code, excerpts from the course pages and my rendered aggregate outputs.
